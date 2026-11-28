@@ -92,8 +92,8 @@ export function fakeLeaflet() {
     }
     openPopup() {
       this.open = true;
-      // The popup's text, without its markup (a logo can come before the name).
-      log.push(`open ${this.html.replace(/<[^>]*>/g, '').slice(0, 40)}`);
+      // The whole popup: a logo can come before the name, so a prefix may not include it.
+      log.push(`open ${this.html}`);
       return this;
     }
     isPopupOpen() {

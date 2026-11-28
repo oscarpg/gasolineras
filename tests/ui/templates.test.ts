@@ -118,8 +118,9 @@ describe('station templates content', () => {
     }).value;
     expect(popup).toContain('🛣️ Desvío de ruta: 0,0 km (0,0 km i/v)');
     const card = stationCardHtml(row!, 4, { car: null, hasRoute: true, sortedByTotalCost: false }).value;
+    expect(card).toContain('5. <span class="brand-logo brand-logo--small">');
     expect(card).toContain('brands/repsol.png');
-    expect(card.replace(/<[^>]*>/g, '')).toContain('5. REPSOL');
+    expect(card).toContain('</span>REPSOL');
   });
 
   it('omits the history button for stations without a MITECO code', () => {
