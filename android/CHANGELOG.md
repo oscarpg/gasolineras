@@ -4,6 +4,44 @@ Todas las versiones publicadas de la app Android. Cada versión es un
 [release en GitHub](https://github.com/oscarpg/gasolineras/releases) con su APK firmado.
 _All published versions of the Android app; English below each entry._
 
+## [1.0.6] — 2026-11-28
+
+### Correcciones
+
+- **Tocar un bocadillo abre su gasolinera**, no otra que quede debajo de él.
+
+### Fixes
+
+- **Tapping a bubble opens its station**, not another one hidden under it.
+
+## [1.0.5] — 2026-11-28
+
+### Mejoras
+
+- **Bocadillos desde el zoom inicial.** Los bocadillos con logotipo y precio aparecen ya al
+  abrir el mapa, a escala de ciudad; las gasolineras mejor situadas en la lista los muestran primero.
+- **Logotipos en la lista de resultados, en el filtro de marcas y en la ficha de la gasolinera.**
+
+### Improvements
+
+- **Bubbles from the initial zoom.** Logo and price bubbles show as soon as the map opens, at city
+  scale; the stations ranked highest in the list get them first.
+- **Logos in the results list, the brand filter and the station details.**
+
+## [1.0.4] — 2026-11-28
+
+### Mejoras
+
+- **Marcadores tipo bocadillo en el mapa.** Al acercar el mapa, cada gasolinera muestra un
+  bocadillo con el logotipo de su marca, más grande, y el precio, señalando su ubicación. Si dos
+  bocadillos se solapan, se muestra el de la gasolinera que va antes en la lista.
+
+### Improvements
+
+- **Speech-bubble markers on the map.** Zoomed in, each station shows a bubble with its brand's
+  logo, now bigger, and its price, pointing at its location. When two bubbles would overlap, the
+  one for the station higher in the list is shown.
+
 ## [1.0.3] — 2026-11-27
 
 ### Novedades
