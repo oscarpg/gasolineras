@@ -1,6 +1,6 @@
 /** External services used by the app. */
 
-const MITECO_BASE = 'https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes';
+const MITECO_BASE = 'https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes';
 
 /** Current prices for a province: append the 2-digit province code. */
 export const MITECO_PROVINCE_URL = `${MITECO_BASE}/EstacionesTerrestres/FiltroProvincia/`;

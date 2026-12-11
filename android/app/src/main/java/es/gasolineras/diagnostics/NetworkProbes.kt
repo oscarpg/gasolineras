@@ -126,8 +126,7 @@ class NetworkProbes(
         }
 
     companion object {
-        const val MITECO_PROVINCE_URL =
-            "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/"
+        const val MITECO_PROVINCE_URL = es.gasolineras.data.Endpoints.MITECO_PROVINCE
         const val OPENFREEMAP_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty"
     }
 }

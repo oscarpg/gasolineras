@@ -17,7 +17,7 @@ const PROVINCE = (process.argv[2] ?? '28').padStart(2, '0');
 const MAX_STATIONS = 25;
 const OUT_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'tests', 'fixtures');
 
-const MITECO = 'https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes';
+const MITECO = 'https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes';
 const NOMINATIM = 'https://nominatim.openstreetmap.org';
 const OSRM = 'https://router.project-osrm.org/route/v1/driving';
 
