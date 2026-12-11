@@ -4,6 +4,18 @@ Todas las versiones publicadas de la app Android. Cada versión es un
 [release en GitHub](https://github.com/oscarpg/gasolineras/releases) con su APK firmado.
 _All published versions of the Android app; English below each entry._
 
+## [1.0.7] — 2026-12-11
+
+### Correcciones
+
+- **Los precios vuelven a actualizarse.** El servicio de precios del Ministerio ha cambiado de
+  dirección y la anterior dejó de responder; la app y el widget ya usan la nueva.
+
+### Fixes
+
+- **Prices update again.** The ministry's price service moved to a new address and the old one
+  stopped responding; the app and the widget now use the new one.
+
 ## [1.0.6] — 2026-11-28
 
 ### Correcciones
