@@ -13,10 +13,10 @@ adb shell pm grant "$APP" android.permission.ACCESS_FINE_LOCATION
 adb shell pm grant "$APP" android.permission.ACCESS_COARSE_LOCATION
 adb shell pm grant "$APP" android.permission.POST_NOTIFICATIONS || true
 
-# Puerta del Sol, Madrid (longitude first).
-adb emu geo fix -3.7038 40.4168
-sleep 5
-adb emu geo fix -3.7038 40.4168
+# Puerta del Sol, Madrid (longitude first), repeated so location requests always get a fresh fix.
+(while true; do adb emu geo fix -3.7038 40.4168 > /dev/null 2>&1; sleep 2; done) &
+GEO_PID=$!
+trap 'kill $GEO_PID 2> /dev/null || true' EXIT
 
 # Clean status bar: fixed time, full battery and signal, no notifications.
 adb shell settings put global sysui_demo_allowed 1

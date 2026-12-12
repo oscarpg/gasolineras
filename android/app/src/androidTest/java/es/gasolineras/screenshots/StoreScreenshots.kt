@@ -38,6 +38,7 @@ class StoreScreenshots {
     private val device = UiDevice.getInstance(instrumentation)
     private val language = InstrumentationRegistry.getArguments().getString("storeScreenshots")
     private val outDir = File(context.filesDir, "store-screenshots")
+    private var describe: () -> String = { "" }
 
     @Test
     fun takeStoreScreenshots() {
@@ -54,12 +55,13 @@ class StoreScreenshots {
                 viewModel = ViewModelProvider(activity)[MainViewModel::class.java]
                 text = activity::getString
             }
+            describe = { viewModel.ui.value.let { "status=${it.controller.status}, rows=${it.visible.rows.size}, route=${it.app.route != null}" } }
 
             // 1. Map near the user (GPS position set by the workflow), list peeking at the bottom.
-            waitUntil {
-                val ui = viewModel.ui.value
-                ui.controller.status == Status.Ready && ui.visible.rows.size >= MIN_ROWS
-            }
+            // If the emulator gives no location fix in time, search the same place instead.
+            val ready = { viewModel.ui.value.let { it.controller.status == Status.Ready && it.visible.rows.size >= MIN_ROWS } }
+            if (!waitUntil(GPS_TIMEOUT_MS, ready)) viewModel.searchAddress("Puerta del Sol, Madrid")
+            waitUntil(condition = ready)
             settle(TILES_MS)
             shot("01-map")
 
@@ -73,17 +75,17 @@ class StoreScreenshots {
 
             // 3. Route: stations on the way to the destination.
             viewModel.calculateRoute(if (spanish) "Toledo" else "Toledo, Spain")
-            waitUntil {
+            waitUntil(condition = {
                 val ui = viewModel.ui.value
                 ui.app.route != null && ui.controller.status == Status.Ready && ui.visible.rows.isNotEmpty()
-            }
+            })
             settle(TILES_MS)
             shot("03-route")
             instrumentation.runOnMainSync { viewModel.clearRoute() }
-            waitUntil {
+            waitUntil(condition = {
                 val ui = viewModel.ui.value
                 ui.app.route == null && ui.controller.status == Status.Ready && ui.visible.rows.size >= MIN_ROWS
-            }
+            })
             settle(TILES_MS)
 
             // 4. Full list, sorted by total cost with the active car.
@@ -126,12 +128,18 @@ class StoreScreenshots {
         device.waitForIdle()
     }
 
-    private fun waitUntil(condition: () -> Boolean) {
-        val end = SystemClock.uptimeMillis() + LOAD_TIMEOUT_MS
+    /** Waits for [condition]; returns false on timeout, or fails if [required]. */
+    private fun waitUntil(timeoutMs: Long = LOAD_TIMEOUT_MS, condition: () -> Boolean, required: Boolean = timeoutMs == LOAD_TIMEOUT_MS): Boolean {
+        val end = SystemClock.uptimeMillis() + timeoutMs
         while (!condition()) {
-            check(SystemClock.uptimeMillis() < end) { "Timed out waiting for the app" }
+            if (SystemClock.uptimeMillis() >= end) {
+                if (!required) return false
+                shot("timeout")
+                error("Timed out waiting for the app: ${describe()}")
+            }
             SystemClock.sleep(POLL_MS)
         }
+        return true
     }
 
     private fun shot(name: String) {
@@ -146,6 +154,7 @@ class StoreScreenshots {
         const val DETAIL_MS = 8_000L
         const val SHORT_MS = 1_500L
         const val POLL_MS = 250L
+        const val GPS_TIMEOUT_MS = 45_000L
         const val UI_TIMEOUT_MS = 10_000L
         const val SWIPE_STEPS = 40
     }
