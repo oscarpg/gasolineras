@@ -305,7 +305,7 @@ distance = detour on a route; colours keep showing price); a directions button o
 
 ### Phase 9 — Later, optional
 
-- Play Store publishing (AAB, listing ES/EN, data-safety form).
+- Play Store publishing (AAB, listing ES/EN, data-safety form), with a Premium tier: see `docs/PLAY_STORE_PLAN.md`.
 - App shortcuts ("Cheapest near me", "Route home").
 - Android Auto (Car App Library, POI category) — later, needs Google review.
 - Favourite stations and price-drop notifications (WorkManager daily check).
