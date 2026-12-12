@@ -1,18 +1,14 @@
 package es.gasolineras.screenshots
 
 import android.graphics.Bitmap
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipe
-import androidx.compose.ui.geometry.Offset
+import android.os.SystemClock
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
 import es.gasolineras.MainActivity
 import es.gasolineras.MainViewModel
 import es.gasolineras.R
@@ -24,7 +20,6 @@ import es.gasolineras.data.prefs.savePreferences
 import es.gasolineras.data.storage.FileStorage
 import es.gasolineras.state.Status
 import org.junit.Assume.assumeTrue
-import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
@@ -33,14 +28,14 @@ import java.io.File
  * Google Play screenshots of the real app with live prices. Skipped unless the instrumentation
  * argument `storeScreenshots` is `es` or `en`; run by .github/workflows/android-screenshots.yml,
  * which sets the emulator's location (Madrid), grants the location permission and pulls the PNGs
- * from the app's files/store-screenshots/ folder.
+ * from the app's files/store-screenshots/ folder. Driven with UiAutomator, like a user, so the app
+ * runs exactly as in production (no Compose test dispatcher).
  */
 @RunWith(AndroidJUnit4::class)
 class StoreScreenshots {
-    @get:Rule val compose = createEmptyComposeRule()
-
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
+    private val device = UiDevice.getInstance(instrumentation)
     private val language = InstrumentationRegistry.getArguments().getString("storeScreenshots")
     private val outDir = File(context.filesDir, "store-screenshots")
 
@@ -61,7 +56,7 @@ class StoreScreenshots {
             }
 
             // 1. Map near the user (GPS position set by the workflow), list peeking at the bottom.
-            compose.waitUntil(LOAD_TIMEOUT_MS) {
+            waitUntil {
                 val ui = viewModel.ui.value
                 ui.controller.status == Status.Ready && ui.visible.rows.size >= MIN_ROWS
             }
@@ -78,34 +73,32 @@ class StoreScreenshots {
 
             // 3. Route: stations on the way to the destination.
             viewModel.calculateRoute(if (spanish) "Toledo" else "Toledo, Spain")
-            compose.waitUntil(LOAD_TIMEOUT_MS) {
+            waitUntil {
                 val ui = viewModel.ui.value
                 ui.app.route != null && ui.controller.status == Status.Ready && ui.visible.rows.isNotEmpty()
             }
             settle(TILES_MS)
             shot("03-route")
             instrumentation.runOnMainSync { viewModel.clearRoute() }
-            compose.waitUntil(LOAD_TIMEOUT_MS) {
+            waitUntil {
                 val ui = viewModel.ui.value
                 ui.app.route == null && ui.controller.status == Status.Ready && ui.visible.rows.size >= MIN_ROWS
             }
             settle(TILES_MS)
 
             // 4. Full list, sorted by total cost with the active car.
-            compose.onRoot().performTouchInput {
-                swipe(Offset(centerX, height * 0.88f), Offset(centerX, height * 0.12f), durationMillis = 400)
-            }
+            val (w, h) = device.displayWidth to device.displayHeight
+            device.swipe(w / 2, (h * 0.88).toInt(), w / 2, (h * 0.12).toInt(), SWIPE_STEPS)
             settle(SHORT_MS)
             shot("04-list")
-            compose.onRoot().performTouchInput {
-                swipe(Offset(centerX, height * 0.2f), Offset(centerX, height * 0.9f), durationMillis = 400)
-            }
+            device.swipe(w / 2, (h * 0.2).toInt(), w / 2, (h * 0.9).toInt(), SWIPE_STEPS)
             settle(SHORT_MS)
 
             // 5. Settings: cars, discounts, language.
-            compose.onNodeWithContentDescription(text(R.string.menu_open)).performClick()
-            settle(SHORT_MS)
-            compose.onNodeWithText(text(R.string.settings_open)).performClick()
+            device.wait(Until.findObject(By.desc(text(R.string.menu_open))), UI_TIMEOUT_MS)?.click()
+                ?: error("Menu button not found")
+            device.wait(Until.findObject(By.text(text(R.string.settings_open))), UI_TIMEOUT_MS)?.click()
+                ?: error("Settings item not found")
             settle(SHORT_MS)
             shot("05-settings")
         }
@@ -128,9 +121,17 @@ class StoreScreenshots {
 
     /** Lets the map draw its tiles, the chart load, or an animation end. */
     private fun settle(ms: Long) {
-        compose.waitForIdle()
-        Thread.sleep(ms)
-        compose.waitForIdle()
+        instrumentation.waitForIdleSync()
+        SystemClock.sleep(ms)
+        device.waitForIdle()
+    }
+
+    private fun waitUntil(condition: () -> Boolean) {
+        val end = SystemClock.uptimeMillis() + LOAD_TIMEOUT_MS
+        while (!condition()) {
+            check(SystemClock.uptimeMillis() < end) { "Timed out waiting for the app" }
+            SystemClock.sleep(POLL_MS)
+        }
     }
 
     private fun shot(name: String) {
@@ -144,5 +145,8 @@ class StoreScreenshots {
         const val TILES_MS = 6_000L
         const val DETAIL_MS = 8_000L
         const val SHORT_MS = 1_500L
+        const val POLL_MS = 250L
+        const val UI_TIMEOUT_MS = 10_000L
+        const val SWIPE_STEPS = 40
     }
 }
