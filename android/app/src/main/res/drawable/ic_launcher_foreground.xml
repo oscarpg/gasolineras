@@ -1,19 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Fuel pump on the 108dp adaptive-icon canvas (safe zone: central 66dp). -->
+<!-- Launcher icon: map pin with a fuel pump and a "price down" badge, drawn in the coordinates of
+     play/graphics/icon.svg (512 units) and scaled into the 108dp adaptive-icon canvas. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group android:translateX="30" android:translateY="30">
+    <group
+        android:scaleX="0.1"
+        android:scaleY="0.1"
+        android:translateX="28.4"
+        android:translateY="28.4">
         <path
             android:fillColor="#FFFFFFFF"
-            android:pathData="M4,2h22a2,2 0,0 1,2 2v40h-26v-40a2,2 0,0 1,2 -2zM8,8v12h14v-12z" />
+            android:pathData="M256,462 C196,380 96,306 96,216 A160,160 0,1,1 416,216 C416,306 316,380 256,462 Z" />
+        <group
+            android:scaleX="3.75"
+            android:scaleY="3.75"
+            android:translateX="166"
+            android:translateY="122">
+            <path
+                android:fillColor="#FF0B6E4F"
+                android:pathData="M4,2h22a2,2 0,0 1,2 2v40h-26v-40a2,2 0,0 1,2 -2zM8,8v12h14v-12z" />
+            <path
+                android:fillColor="#FF0B6E4F"
+                android:pathData="M0,44h30v4h-30z" />
+            <path
+                android:fillColor="#FF0B6E4F"
+                android:pathData="M30,14l8,6v18a3,3 0,0 0,6 0v-24l-6,-6 2.5,-2.5 7.5,7.5v25a7,7 0,0 1,-14 0v-16l-4,-3z" />
+        </group>
         <path
             android:fillColor="#FFFFFFFF"
-            android:pathData="M0,44h30v4h-30z" />
+            android:pathData="M300,392 a92,92 0,1,0 184,0 a92,92 0,1,0 -184,0 Z" />
         <path
-            android:fillColor="#FFFFFFFF"
-            android:pathData="M30,14l8,6v18a3,3 0,0 0,6 0v-24l-6,-6 2.5,-2.5 7.5,7.5v25a7,7 0,0 1,-14 0v-16l-4,-3z" />
+            android:fillColor="#FFFFB020"
+            android:pathData="M316,392 a76,76 0,1,0 152,0 a76,76 0,1,0 -152,0 Z" />
+        <path
+            android:pathData="M392,340 v78 M356,386 l36,36 36,-36"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="22"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
     </group>
 </vector>

@@ -67,10 +67,13 @@ Notice: Gasolineras is an independent app. It is not affiliated with or endorsed
 
 ### Graphics
 
-- App icon 512×512 PNG (from `ic_launcher_foreground` on the launcher background colour).
-- Feature graphic 1024×500.
-- Phone screenshots (2–8, ES and EN): map with bubbles, results list, route with stations, station
-  details with chart, settings with a car, widgets on the home screen.
+Ready in `android/play/graphics/` (rendered by `render.mjs`, see its header):
+
+- `icon-512.png`: app icon 512×512.
+- `feature-graphic-es.png`, `feature-graphic-en.png`: feature graphic 1024×500 per language.
+- `screenshots/<lang>/`: phone screenshots 1080×1920 with a caption, from raw captures named
+  `01-map`, `02-detail`, `03-route`, `04-list`, `05-settings` (taken with
+  `android/scripts/store-screenshots.sh` on an emulator, or by hand on a phone).
 
 ## App content forms
 
