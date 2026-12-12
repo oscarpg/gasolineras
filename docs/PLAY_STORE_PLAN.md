@@ -35,6 +35,8 @@ Everything else stays free. The web app is out of scope and stays free (see §8,
 | D6  | **Free users: one car.** No grandfathering (there are no existing users). On downgrade or refund the extra cars stay stored but locked; data is never deleted.                                                                                                                                                                                                        |
 | D7  | **Play becomes the only release channel** for the app id `es.gasolineras`. GitHub Releases stop publishing release APKs (Play Billing does not work outside Play installs); the debug pre-release (`es.gasolineras.debug`) stays.                                                                                                                                     |
 | D8  | Entitlement checked **on device** with `queryPurchasesAsync` and cached locally for offline use; no backend, since Premium only unlocks local features and the free-to-us Google map.                                                                                                                                                                                 |
+| D9  | **The web app stays free**, several cars included; Premium is Android-only (the web has no Google map).                                                                                                                                                                                                                                                               |
+| D10 | **Personal developer account**: the free app goes through the closed test (≥12 testers, 14 consecutive days) before production; no D-U-N-S needed.                                                                                                                                                                                                                    |
 
 ## 4. Architecture changes
 
@@ -92,8 +94,7 @@ Everything else stays free. The web app is out of scope and stays free (see §8,
 
 ## 5. Play Console checklist
 
-- Developer account (personal or organisation; organisation avoids the 12-tester rule but needs a
-  D-U-N-S number), identity verification, **payments profile** (merchant account, tax and bank
+- Personal developer account (D10), identity verification, **payments profile** (merchant account, tax and bank
   details) — required before selling.
 - App: name, default language Spanish, English translation, category Maps & Navigation, free.
 - **Privacy policy** page (host on GitHub Pages next to the web app): location used only on device
@@ -117,7 +118,7 @@ Everything else stays free. The web app is out of scope and stays free (see §8,
 
 | Phase | Content                                                                                                                                                                    | Estimate   |
 | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| 0     | Accounts and decisions: developer account, payments profile, Google Cloud project with billing (needed even for the free Maps SDK) and a budget alert; confirm D1–D8       | 2–3 days\* |
+| 0     | Accounts and decisions: developer account, payments profile, Google Cloud project with billing (needed even for the free Maps SDK) and a budget alert; confirm D1–D10      | 2–3 days\* |
 | 1     | Play readiness of the current app: AAB + Play App Signing (current keystore as upload key), CI upload to internal track, privacy policy, disclaimers, data safety, listing | 3–4 days   |
 | 2     | Closed test with ≥12 testers for 14 days (runs in parallel with 3–5), then production release of the free app                                                              | 14+ days   |
 | 3     | `:billing` module, entitlement, Premium section in settings, restore, tests with the fake gateway and license testers                                                      | 4–5 days   |
@@ -142,11 +143,8 @@ including the closed test and reviews.
 
 ## 8. Open questions
 
-1. **Web parity:** the web app offers several cars for free. Keep it (Premium is an Android
-   convenience), or limit it too? Recommendation: keep the web free; it has no Google map.
-2. **OSRM capacity:** OSRM's public demo server is not meant for app traffic; a self-hosted OSRM may
+1. **OSRM capacity:** OSRM's public demo server is not meant for app traffic; a self-hosted OSRM may
    be needed if installs grow, independent of Premium.
-3. **Account type:** personal (12-tester closed test) or organisation (D-U-N-S, no tester rule).
 
 ## 9. Risks
 
