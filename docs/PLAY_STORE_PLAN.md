@@ -115,15 +115,15 @@ Everything else stays free. The web app is out of scope and stays free (see §8,
 
 ## 6. Phases
 
-| Phase | Content                                                                                                                                                              | Estimate   |
-| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| 0     | Accounts and decisions: developer account, payments profile, Google Cloud project with billing (needed even for the free Maps SDK) and a budget alert; confirm D1–D8 | 2–3 days\* |
-| 1     | Play readiness of the current app: AAB + Play App Signing with existing key, CI upload to internal track, privacy policy, disclaimers, data safety, listing          | 3–4 days   |
-| 2     | Closed test with ≥12 testers for 14 days (runs in parallel with 3–5), then production release of the free app                                                        | 14+ days   |
-| 3     | `:billing` module, entitlement, Premium section in settings, restore, tests with the fake gateway and license testers                                                | 4–5 days   |
-| 4     | Car limit, upsell, downgrade behaviour; state tests                                                                                                                  | 2 days     |
-| 5     | `:map-google` renderer, provider preference, runtime switch, key restriction, marker/cluster performance check against MapLibre, UI tests for both renderers         | 6–8 days   |
-| 6     | Premium launch: create the product, staged rollout (20 % → 100 %), changelog, monitor Play vitals, refunds and Maps usage                                            | 1–2 days   |
+| Phase | Content                                                                                                                                                                    | Estimate   |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| 0     | Accounts and decisions: developer account, payments profile, Google Cloud project with billing (needed even for the free Maps SDK) and a budget alert; confirm D1–D8       | 2–3 days\* |
+| 1     | Play readiness of the current app: AAB + Play App Signing (current keystore as upload key), CI upload to internal track, privacy policy, disclaimers, data safety, listing | 3–4 days   |
+| 2     | Closed test with ≥12 testers for 14 days (runs in parallel with 3–5), then production release of the free app                                                              | 14+ days   |
+| 3     | `:billing` module, entitlement, Premium section in settings, restore, tests with the fake gateway and license testers                                                      | 4–5 days   |
+| 4     | Car limit, upsell, downgrade behaviour; state tests                                                                                                                        | 2 days     |
+| 5     | `:map-google` renderer, provider preference, runtime switch, key restriction, marker/cluster performance check against MapLibre, UI tests for both renderers               | 6–8 days   |
+| 6     | Premium launch: create the product, staged rollout (20 % → 100 %), changelog, monitor Play vitals, refunds and Maps usage                                                  | 1–2 days   |
 
 \* Google's identity and payments-profile checks can take several days.
 
