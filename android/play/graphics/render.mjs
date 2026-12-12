@@ -17,7 +17,8 @@ import { fileURLToPath } from 'node:url';
 // CommonJS require so a globally installed Playwright (NODE_PATH) is found too.
 const { chromium } = createRequire(import.meta.url)('playwright');
 const here = dirname(fileURLToPath(import.meta.url));
-const pump = readFileSync(join(here, 'pump.svg'), 'utf8');
+const icon = readFileSync(join(here, 'icon.svg'), 'utf8');
+const sized = (px) => icon.replace('<svg ', `<svg width="${px}" height="${px}" `);
 const rawDir = process.argv[2] ? resolve(process.argv[2]) : null;
 
 const GREEN = '#0B6E4F';
@@ -63,7 +64,7 @@ const page = (body, w, h, extraCss = '') => `<!doctype html><html><head><meta ch
 const iconHtml = () =>
   page(
     `<div style="width:512px;height:512px;background:${GREEN};display:flex;align-items:center;justify-content:center">
-       <div style="width:512px;height:512px">${pump.replace('viewBox="18 18 72 72"', 'viewBox="12 12 84 84"').replace('<svg ', '<svg width="512" height="512" ')}</div>
+       ${sized(512)}
      </div>`,
     512,
     512,
@@ -92,7 +93,7 @@ const featureHtml = (lang) =>
        <div style="position:absolute;left:64px;top:0;bottom:0;width:470px;display:flex;flex-direction:column;justify-content:center;gap:26px">
          <div style="display:flex;align-items:center;gap:22px">
            <div style="width:104px;height:104px;border-radius:26px;background:${GREEN};box-shadow:0 8px 20px rgba(0,0,0,.3);
-                       border:2px solid rgba(255,255,255,.35);overflow:hidden">${pump.replace('<svg ', '<svg width="104" height="104" ')}</div>
+                       border:2px solid rgba(255,255,255,.35);overflow:hidden">${sized(104)}</div>
            <div style="font-size:58px;font-weight:800;letter-spacing:-1.5px">Gasolineras</div>
          </div>
          <div style="font-size:38px;font-weight:600;line-height:1.18;letter-spacing:-.5px">${TEXT[lang].tagline}</div>
