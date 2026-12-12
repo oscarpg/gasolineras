@@ -7,7 +7,8 @@ Status: proposal (2026-12-12). Extends `docs/ANDROID_PLAN.md` (Phase 9, "Play St
 Publish the Android app on Google Play as a free app with a one-off in-app purchase, **Premium**,
 that unlocks:
 
-1. **Google as map provider** instead of OpenStreetMap (OpenFreeMap tiles + Nominatim + OSRM).
+1. **Google Maps as the map** instead of the OpenStreetMap-based one (OpenFreeMap tiles), because
+   it is the map people are used to. Search and routes keep working as today (see D4).
 2. **More than one car.** Free users keep exactly one car.
 
 Everything else stays free. The web app is out of scope and stays free (see §8, open questions).
@@ -24,16 +25,16 @@ Everything else stays free. The web app is out of scope and stays free (see §8,
 
 ## 3. Key decisions (recommended)
 
-| #   | Decision                                                                                                                                                                                                                                                                                                                                                                                        |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| D1  | **Launch free first, add Premium in the next release.** Personal developer accounts must run a closed test (12 testers, 14 consecutive days) before production; start that clock with the current app while Premium is built.                                                                                                                                                                   |
-| D2  | **One-time purchase** (non-consumable in-app product `premium`), not a subscription, as long as Premium has no per-request cost to us (see D4). Suggested price: 2,99 €.                                                                                                                                                                                                                        |
-| D3  | **Play App Signing with the existing release key** (upload it with PEPK instead of letting Google generate one), so users who installed the GitHub APK can update from Play without uninstalling and keep their settings. Use a new upload key for CI.                                                                                                                                          |
-| D4  | **Premium "Google" = Google map (Maps SDK for Android) + Google place search.** Maps SDK dynamic maps on Android have no per-load charge, so it fits a one-off price. Keep OSRM for routes and detour checks at first: Routes API route matrices are billed per element and a route check sends many (30 stations × 3 points per batch), which only a subscription or tight quotas could cover. |
-| D5  | **Google content only on a Google map.** Maps Platform terms forbid showing Google Places/geocoding/route results on a non-Google map, so Google services are switched on together with the Google renderer, never alone.                                                                                                                                                                       |
-| D6  | **Free users: one car. Existing users are grandfathered**: whoever already has several cars when upgrading to the first Premium version keeps using them (cannot add more without Premium). Data is never deleted on downgrade or refund.                                                                                                                                                       |
-| D7  | **Play becomes the only release channel** for the app id `es.gasolineras`. GitHub Releases stop publishing release APKs (Play Billing does not work outside Play installs); the debug pre-release (`es.gasolineras.debug`) stays.                                                                                                                                                               |
-| D8  | Entitlement checked **on device** with `queryPurchasesAsync` and cached locally for offline use; no backend while Premium only unlocks local features and free-to-us Google maps. A backend appears only if paid Google APIs are added (§6, Phase 6).                                                                                                                                           |
+| #   | Decision                                                                                                                                                                                                                                                                                                                                                              |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | **Launch free first, add Premium in the next release.** Personal developer accounts must run a closed test (12 testers, 14 consecutive days) before production; start that clock with the current app while Premium is built.                                                                                                                                         |
+| D2  | **One-time purchase** (non-consumable in-app product `premium`), not a subscription, as long as Premium has no per-request cost to us (see D4). Suggested price: 2,99 €.                                                                                                                                                                                              |
+| D3  | **Play App Signing with a key generated by Google**; the current release keystore becomes the upload key used by CI. No one but the owner uses the GitHub APK, so there is no update path to preserve: the owner uninstalls it and installs from Play.                                                                                                                |
+| D4  | **Premium "Google" = only the Google map** (Maps SDK for Android): its look, labels and satellite view. Maps SDK dynamic maps on Android have no per-load charge, so it fits a one-off price and needs no backend. Address search (phone geocoder + Nominatim) and routes/detour checks (OSRM) stay the same for every user and are drawn on whichever map is active. |
+| D5  | **No paid Google APIs** (Places search, Routes API). They are billed per request, would need a backend to protect the key, and Maps Platform terms allow their results only on a Google map. Not planned; revisit only with a subscription.                                                                                                                           |
+| D6  | **Free users: one car.** No grandfathering (there are no existing users). On downgrade or refund the extra cars stay stored but locked; data is never deleted.                                                                                                                                                                                                        |
+| D7  | **Play becomes the only release channel** for the app id `es.gasolineras`. GitHub Releases stop publishing release APKs (Play Billing does not work outside Play installs); the debug pre-release (`es.gasolineras.debug`) stays.                                                                                                                                     |
+| D8  | Entitlement checked **on device** with `queryPurchasesAsync` and cached locally for offline use; no backend, since Premium only unlocks local features and the free-to-us Google map.                                                                                                                                                                                 |
 
 ## 4. Architecture changes
 
@@ -53,10 +54,8 @@ Everything else stays free. The web app is out of scope and stays free (see §8,
 
 ### 4.2 Several cars behind Premium
 
-- Keep the rule pure and testable in `:state`: `AppState.canAddCar(isPremium, grandfathered)` and
+- Keep the rule pure and testable in `:state`: `AppState.canAddCar(isPremium)` and
   a guard in `saveCar` (adding a new car only; editing or deleting is always allowed).
-- `Preferences` gains `multiCarGrandfathered: Boolean`, set once by a codec migration when the stored
-  preferences already hold more than one car.
 - On downgrade (refund, or a test purchase revoked): cars stay stored, only the active one is used
   for cost calculations, and the others are shown locked with the upsell. The widget keeps using the
   active car.
@@ -70,7 +69,9 @@ Everything else stays free. The web app is out of scope and stays free (see §8,
     by `(badge, label, color, selected)`; clustering for low zooms to keep frame times similar to the
     MapLibre symbol layer (reuse `FrameMeter` in diagnostics to compare).
   - Route polyline, user position, camera animation and `onCameraIdle` mapped one-to-one.
-  - Dark theme with a map style (JSON or cloud Map ID).
+  - Dark theme with a map style (JSON or cloud Map ID); optional map/satellite toggle.
+  - The OSRM route polyline and the station markers are our own data, so drawing them on the Google
+    map is fine; the attribution switches to Google's.
 - `MapModule` becomes runtime: `rendererFor(provider: MapProvider)`; the main screen swaps renderers
   when the effective provider changes. MapLibre stays the default and the fallback (e.g. no Google
   Play services on the device).
@@ -78,20 +79,10 @@ Everything else stays free. The web app is out of scope and stays free (see §8,
   otherwise `OSM`.
 - API key: `MAPS_API_KEY` injected at build time (Secrets Gradle plugin or a CI secret into
   `manifestPlaceholders`), restricted in Google Cloud to `es.gasolineras` + the Play signing and
-  upload SHA-1s, Maps SDK for Android only.
+  upload SHA-1s, Maps SDK for Android only (the only Google API the app calls).
 - Size: both map SDKs ship in one AAB; measure download size and keep R8 rules tight.
 
-### 4.4 Google services (optional, Phase 6)
-
-- `GooglePlacesGeocoder : Geocoder` (Places autocomplete in the search bar) and, if ever worth it,
-  `GoogleRouter : Router` (Routes API).
-- Web-service keys inside an APK can be extracted, so these go through a small proxy (e.g. Cloud Run)
-  that checks a Play Integrity token and the Premium purchase token before forwarding; per-user rate
-  limits and daily quotas in Google Cloud; budget alerts.
-- Respect Google caching rules (no long-term storage of Google results beyond what the terms allow).
-- Only active when the Google renderer is (D5).
-
-### 4.5 Build and release
+### 4.4 Build and release
 
 - `bundleRelease` (AAB) in `android-release.yml`, signed with the upload key; upload to the Play
   internal track with a Play Developer API service account (Gradle Play Publisher or an upload
@@ -124,26 +115,25 @@ Everything else stays free. The web app is out of scope and stays free (see §8,
 
 ## 6. Phases
 
-| Phase | Content                                                                                                                                                      | Estimate   |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |
-| 0     | Accounts and decisions: developer account, payments profile, Google Cloud project with billing, budget alerts and quotas; confirm D1–D8                      | 2–3 days\* |
-| 1     | Play readiness of the current app: AAB + Play App Signing with existing key, CI upload to internal track, privacy policy, disclaimers, data safety, listing  | 3–4 days   |
-| 2     | Closed test with ≥12 testers for 14 days (runs in parallel with 3–5), then production release of the free app                                                | 14+ days   |
-| 3     | `:billing` module, entitlement, Premium section in settings, restore, tests with the fake gateway and license testers                                        | 4–5 days   |
-| 4     | Car limit, grandfathering migration, upsell, downgrade behaviour; state and codec tests                                                                      | 2 days     |
-| 5     | `:map-google` renderer, provider preference, runtime switch, key restriction, marker/cluster performance check against MapLibre, UI tests for both renderers | 6–8 days   |
-| 6     | _Optional:_ proxy + Places search (and Routes API only with a subscription or strict quotas)                                                                 | 5–7 days   |
-| 7     | Premium launch: create the product, staged rollout (20 % → 100 %), changelog, monitor Play vitals, refunds and Maps usage                                    | 1–2 days   |
+| Phase | Content                                                                                                                                                              | Estimate   |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| 0     | Accounts and decisions: developer account, payments profile, Google Cloud project with billing (needed even for the free Maps SDK) and a budget alert; confirm D1–D8 | 2–3 days\* |
+| 1     | Play readiness of the current app: AAB + Play App Signing with existing key, CI upload to internal track, privacy policy, disclaimers, data safety, listing          | 3–4 days   |
+| 2     | Closed test with ≥12 testers for 14 days (runs in parallel with 3–5), then production release of the free app                                                        | 14+ days   |
+| 3     | `:billing` module, entitlement, Premium section in settings, restore, tests with the fake gateway and license testers                                                | 4–5 days   |
+| 4     | Car limit, upsell, downgrade behaviour; state tests                                                                                                                  | 2 days     |
+| 5     | `:map-google` renderer, provider preference, runtime switch, key restriction, marker/cluster performance check against MapLibre, UI tests for both renderers         | 6–8 days   |
+| 6     | Premium launch: create the product, staged rollout (20 % → 100 %), changelog, monitor Play vitals, refunds and Maps usage                                            | 1–2 days   |
 
 \* Google's identity and payments-profile checks can take several days.
 
-**Rough total to Premium on Play without Phase 6:** about 4 weeks of work, 5–6 calendar weeks
+**Rough total to Premium on Play:** about 4 weeks of work, 5–6 calendar weeks
 including the closed test and reviews.
 
 ## 7. Testing
 
 - Unit: entitlement state machine (purchase, pending, acknowledge, refund/revoke, offline cache),
-  car-limit and grandfathering transitions, preferences migration.
+  car-limit transitions.
 - UI (`ScreensTest`): upsell when adding a second car as Free; Premium unlocks it; provider switch
   only offered with Premium; app works with each renderer.
 - Play: license testers with test cards (approved, declined, slow/pending), Play Billing Lab for
@@ -154,20 +144,15 @@ including the closed test and reviews.
 
 1. **Web parity:** the web app offers several cars for free. Keep it (Premium is an Android
    convenience), or limit it too? Recommendation: keep the web free; it has no Google map.
-2. **Google routing:** worth a subscription later (traffic-aware detours), or stay on OSRM? OSRM's
-   public demo server is not meant for app traffic either; a self-hosted OSRM may be needed if
-   installs grow, independent of Premium.
-3. **Grandfathering scope:** only multi-car (recommended), or a free Premium for every user who
-   installed the GitHub APK?
-4. **Account type:** personal (12-tester closed test) or organisation (D-U-N-S, no tester rule).
+2. **OSRM capacity:** OSRM's public demo server is not meant for app traffic; a self-hosted OSRM may
+   be needed if installs grow, independent of Premium.
+3. **Account type:** personal (12-tester closed test) or organisation (D-U-N-S, no tester rule).
 
 ## 9. Risks
 
-| Risk                                          | Mitigation                                                           |
-| --------------------------------------------- | -------------------------------------------------------------------- |
-| Rejection over government data or brand logos | Disclaimers from day one; initials fallback for logos                |
-| Google Maps costs if paid APIs are added      | D4/D5; quotas, budget alerts, proxy with Integrity + purchase checks |
-| Existing APK users cannot update from Play    | D3 (same signing key); announce the move in the last GitHub release  |
-| Users angry about losing multi-car            | D6 grandfathering; data never deleted                                |
-| Google renderer slower with many markers      | Bitmap cache + clustering; compare with `FrameMeter` before release  |
-| Devices without Google Play services          | Fall back to MapLibre; Premium purchase not possible there anyway    |
+| Risk                                          | Mitigation                                                              |
+| --------------------------------------------- | ----------------------------------------------------------------------- |
+| Rejection over government data or brand logos | Disclaimers from day one; initials fallback for logos                   |
+| Google Maps costs                             | Only the free Maps SDK (D4/D5); key restricted to the app; budget alert |
+| Google renderer slower with many markers      | Bitmap cache + clustering; compare with `FrameMeter` before release     |
+| Devices without Google Play services          | Fall back to MapLibre; Premium purchase not possible there anyway       |
