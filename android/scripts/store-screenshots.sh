@@ -1,7 +1,13 @@
 #!/usr/bin/env bash
-# Runs StoreScreenshots on the running emulator once per language and pulls the PNGs into
-# android/store-screenshots/<language>/. Called from android-screenshots.yml, in android/.
+# Takes the Google Play screenshots with live prices: runs StoreScreenshots on a running emulator
+# once per language and pulls the PNGs into android/store-screenshots/<language>/.
+#
+# Needs an emulator with a 16:9 screen (e.g. Pixel 2 profile, 1080×1920, API 33+) and a network that
+# reaches the MITECO price service (it does not answer from GitHub's runners). From android/:
+#   ./gradlew assembleDebug assembleDebugAndroidTest && bash scripts/store-screenshots.sh
+# Then frame them: node play/graphics/render.mjs store-screenshots
 set -euo pipefail
+cd "$(dirname "$0")/.."
 
 APP=es.gasolineras.debug
 RUNNER="$APP.test/androidx.test.runner.AndroidJUnitRunner"

@@ -26,7 +26,7 @@ import java.io.File
 
 /**
  * Google Play screenshots of the real app with live prices. Skipped unless the instrumentation
- * argument `storeScreenshots` is `es` or `en`; run by .github/workflows/android-screenshots.yml,
+ * argument `storeScreenshots` is `es` or `en`; run by android/scripts/store-screenshots.sh,
  * which sets the emulator's location (Madrid), grants the location permission and pulls the PNGs
  * from the app's files/store-screenshots/ folder. Driven with UiAutomator, like a user, so the app
  * runs exactly as in production (no Compose test dispatcher).

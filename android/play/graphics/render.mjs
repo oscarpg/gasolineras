@@ -4,8 +4,9 @@
 //   screenshots/<lang>/NN-name.png    phone screenshots framed with a caption (1080×1920)
 //
 // Usage: node android/play/graphics/render.mjs [raw-screenshots-dir]
-// raw-screenshots-dir holds <lang>/NN-name.png as published by the "Android store screenshots"
-// workflow (store-screenshots.zip); without it only the icon and the feature graphics are rendered.
+// raw-screenshots-dir holds <lang>/NN-name.png (01-map, 02-detail, 03-route, 04-list, 05-settings),
+// from android/scripts/store-screenshots.sh or taken by hand on a phone; without it only the icon and
+// the feature graphics are rendered. Taller phone screenshots are cropped at the bottom.
 // Uses the Inter font when installed, else the system sans-serif.
 
 import { createRequire } from 'node:module';
