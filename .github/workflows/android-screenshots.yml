@@ -1,0 +1,64 @@
+name: Android store screenshots
+
+# Takes the Google Play screenshots (Spanish and English) of the real app with live prices on an
+# emulator, and publishes them as a zip on the "android-store-screenshots" pre-release. The test is
+# android/app/src/androidTest/java/es/gasolineras/screenshots/StoreScreenshots.kt; framing and the
+# feature graphic: android/play/graphics/.
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths:
+      - '.github/workflows/android-screenshots.yml'
+      - 'android/app/src/androidTest/java/es/gasolineras/screenshots/**'
+
+permissions:
+  contents: write
+
+jobs:
+  screenshots:
+    name: Store screenshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Build the app and test APKs
+        working-directory: android
+        run: ./gradlew --stacktrace assembleDebug assembleDebugAndroidTest
+      - name: Take the screenshots
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          # 1080×1920: a 16:9 phone, inside Play's 2:1 limit for screenshots.
+          profile: pixel_2
+          disable-animations: true
+          working-directory: android
+          script: bash ../.github/scripts/store-screenshots.sh
+      - name: Zip the screenshots
+        run: cd android/store-screenshots && zip -r ../../store-screenshots.zip .
+      - name: Publish on the store-screenshots pre-release
+        run: |
+          git tag -f android-store-screenshots
+          git push -f origin refs/tags/android-store-screenshots
+      - uses: softprops/action-gh-release@v3
+        with:
+          tag_name: android-store-screenshots
+          name: Android store screenshots
+          prerelease: true
+          make_latest: false
+          body: |
+            Raw Google Play screenshots (Spanish and English) taken on an emulator with live prices.
+            Branch `${{ github.ref_name }}`, commit ${{ github.sha }}.
+          files: store-screenshots.zip
