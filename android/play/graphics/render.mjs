@@ -121,7 +121,7 @@ const frameHtml = (caption, imagePath) => {
 async function render(browser, html, w, h, out) {
   const p = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
   await p.setContent(html, { waitUntil: 'load' });
-  await p.evaluate(() => document.fonts.ready);
+  await p.evaluate('document.fonts.ready'); // runs in the page
   mkdirSync(dirname(out), { recursive: true });
   await p.screenshot({ path: out, omitBackground: false });
   await p.close();

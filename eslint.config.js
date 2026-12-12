@@ -17,7 +17,7 @@ export default tseslint.config(
 
   // Node scripts and config files
   {
-    files: ['scripts/**/*.mjs', '*.config.{js,ts}'],
+    files: ['scripts/**/*.mjs', 'android/play/**/*.mjs', '*.config.{js,ts}'],
     languageOptions: { globals: globals.node },
   },
 
