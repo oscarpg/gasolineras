@@ -1,7 +1,10 @@
 name: Android release
 
-# Publish a signed APK on a GitHub Release: push a tag like android-v1.0.0, or run this workflow
-# from the Actions tab with a version (the tag android-v<version> is then created on that commit).
+# Publish a signed APK and app bundle on a GitHub Release: push a tag like android-v1.0.0, or run this
+# workflow from the Actions tab with a version (the tag android-v<version> is then created on that commit).
+# With the PLAY_SERVICE_ACCOUNT_JSON secret set, the bundle is also uploaded to Google Play (see
+# docs/PLAY_STORE_PLAN.md): to the track in the PLAY_TRACK variable (default internal), with the
+# status in PLAY_RELEASE_STATUS (default draft, the only one Play accepts until the app is published).
 on:
   push:
     tags: ['android-v*']
@@ -20,7 +23,7 @@ defaults:
 
 jobs:
   release:
-    name: Signed APK
+    name: Signed APK and bundle
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -66,14 +69,14 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v5
 
-      - name: Test and build the signed release APK
+      - name: Test and build the signed release APK and bundle
         env:
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/release.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          ./gradlew --stacktrace :core:test :data:test :state:test testReleaseUnitTest assembleRelease \
+          ./gradlew --stacktrace :core:test :data:test :state:test testReleaseUnitTest assembleRelease bundleRelease \
             -PversionName="$VERSION" -PversionCode="${{ github.run_number }}"
 
       - name: Verify the signature
@@ -81,6 +84,8 @@ jobs:
           apksigner="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner"
           "$apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk
           cp app/build/outputs/apk/release/app-release.apk "app/build/outputs/apk/release/gasolineras-$VERSION.apk"
+          jarsigner -verify app/build/outputs/bundle/release/app-release.aab | tee /dev/stderr | grep -q "jar verified"
+          cp app/build/outputs/bundle/release/app-release.aab "app/build/outputs/bundle/release/gasolineras-$VERSION.aab"
 
       - name: Write the release notes
         # This version's CHANGELOG.md entry first, then the install notes. A release needs its entry.
@@ -104,7 +109,28 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: Gasolineras Android ${{ env.VERSION }}
           body_path: ${{ runner.temp }}/release-notes.md
-          files: android/app/build/outputs/apk/release/gasolineras-${{ env.VERSION }}.apk
+          files: |
+            android/app/build/outputs/apk/release/gasolineras-${{ env.VERSION }}.apk
+            android/app/build/outputs/bundle/release/gasolineras-${{ env.VERSION }}.aab
+
+      - name: Check the Google Play setup
+        id: play
+        env:
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -n "$PLAY_JSON" ]; then echo "upload=true" >> "$GITHUB_OUTPUT"; else echo "::notice::PLAY_SERVICE_ACCOUNT_JSON not set: skipping the Google Play upload"; fi
+
+      - name: Upload to Google Play
+        if: steps.play.outputs.upload == 'true'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: es.gasolineras
+          releaseFiles: android/app/build/outputs/bundle/release/gasolineras-${{ env.VERSION }}.aab
+          releaseName: ${{ env.VERSION }}
+          track: ${{ vars.PLAY_TRACK || 'internal' }}
+          status: ${{ vars.PLAY_RELEASE_STATUS || 'draft' }}
+          mappingFile: android/app/build/outputs/mapping/release/mapping.txt
 
       - name: Remove the keystore
         if: always()

@@ -161,6 +161,9 @@
     <string name="action_edit">Editar</string>
     <string name="about_title">Acerca de</string>
     <string name="about_data">Precios: Ministerio para la Transición Ecológica (MITECO). Mapa: © OpenStreetMap, OpenFreeMap. Límites provinciales: © Instituto Geográfico Nacional (CC BY 4.0). Direcciones: Nominatim. Rutas: OSRM. Logotipos: Wikipedia / Wikimedia Commons; son marcas de sus propietarios.</string>
+    <string name="about_disclaimer">Gasolineras es una app independiente: no está afiliada al Gobierno de España ni al Ministerio, ni cuenta con su aval. Los precios son los datos abiertos que publica el Ministerio en geoportalgasolineras.es y pueden no coincidir con los del surtidor.</string>
+    <string name="about_source">Fuente de los precios</string>
+    <string name="about_privacy">Política de privacidad</string>
     <string name="about_version">Versión %1$s</string>
     <string name="brands_select_all">Marcar todas</string>
     <string name="brands_select_none">Desmarcar todas</string>

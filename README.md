@@ -70,6 +70,13 @@ A native Android version lives in `android/` (Kotlin, Jetpack Compose, Material 
   runs the tests, builds and signs the APK and creates the GitHub Release. Signing uses the
   repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`
   and `ANDROID_KEY_PASSWORD`.
+- **Google Play:** the release workflow also builds the signed app bundle (`.aab`, attached to the
+  GitHub Release). With the repository secret `PLAY_SERVICE_ACCOUNT_JSON` (a Play Console service
+  account key) it uploads the bundle to Google Play: track from the variable `PLAY_TRACK` (default
+  `internal`), status from `PLAY_RELEASE_STATUS` (default `draft`, the only status Play accepts until
+  the app's first release is published). The first bundle must be uploaded by hand in Play Console.
+  Plan: `docs/PLAY_STORE_PLAN.md`; listing texts and form answers: `android/play/LISTING.md`;
+  privacy policy: `public/privacy.html`.
 - **Changelog:** `android/CHANGELOG.md`. Add a `## [X.Y.Z]` entry before releasing: the release
   workflow puts it at the top of the GitHub Release, and stops if the entry is missing.
 - Plan and decisions: `docs/ANDROID_PLAN.md`.

@@ -47,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -69,6 +70,12 @@ import es.gasolineras.state.countBrands
 import es.gasolineras.ui.text.label
 import kotlin.math.roundToInt
 
+/** Where the prices come from (the Ministry's public price viewer). */
+private const val PRICE_SOURCE_URL = "https://geoportalgasolineras.es/"
+
+/** Privacy policy, published with the web app (public/privacy.html). */
+private const val PRIVACY_POLICY_URL = "https://oscarpg.github.io/gasolineras/privacy.html"
+
 /** One-time setup: cars, discounts, language and About. Station filters live in [FiltersSheet]. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -77,6 +84,7 @@ fun SettingsScreen(viewModel: MainViewModel, onLocaleChosen: (AppLocale?) -> Uni
     val prefs = ui.app.preferences
     val brands = remember(ui.app.stations) { countBrands(ui.app.stations) }
     var carDialog by remember { mutableStateOf<CarDialogTarget?>(null) }
+    val uriHandler = LocalUriHandler.current
     var discountDialog by remember { mutableStateOf(false) }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
@@ -166,6 +174,11 @@ fun SettingsScreen(viewModel: MainViewModel, onLocaleChosen: (AppLocale?) -> Uni
                 Column(Modifier.padding(horizontal = 16.dp)) {
                     Text(stringResource(R.string.about_data), style = MaterialTheme.typography.bodySmall)
                     Spacer(Modifier.height(8.dp))
+                    Text(stringResource(R.string.about_disclaimer), style = MaterialTheme.typography.bodySmall)
+                    Row {
+                        TextButton(onClick = { uriHandler.openUri(PRICE_SOURCE_URL) }) { Text(stringResource(R.string.about_source)) }
+                        TextButton(onClick = { uriHandler.openUri(PRIVACY_POLICY_URL) }) { Text(stringResource(R.string.about_privacy)) }
+                    }
                     Text(stringResource(R.string.about_version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodySmall)
                     Spacer(Modifier.height(24.dp))
                 }

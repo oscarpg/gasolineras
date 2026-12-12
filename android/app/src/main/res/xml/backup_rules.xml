@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto Backup on Android 11 and older: only the user's preferences (files/preferences/).
+     Left out: the widget snapshot (last location used) and everything else. -->
+<full-backup-content>
+    <include domain="file" path="preferences/" />
+</full-backup-content>
